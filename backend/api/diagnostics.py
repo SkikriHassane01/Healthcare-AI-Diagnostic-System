@@ -33,8 +33,11 @@ def predict_diabetes(current_user, patient_id):
             return jsonify({'message': 'Patient not found'}), 404
         
         # Get the input data from the request
-        data = request.json
-        logger.info(f"Received input data for prediction")
+        data = request.get_json(silent=True)
+        if not data or not isinstance(data, dict):
+            logger.warning("Diabetes prediction failed: invalid or missing JSON body")
+            return jsonify({'message': 'Invalid or missing JSON request body'}), 400
+        logger.info("Received input data for prediction")
         
         # Generate patient name
         patient_name = f"{patient.first_name} {patient.last_name}"
@@ -196,7 +199,7 @@ def update_diabetes_prediction(current_user, prediction_id):
         return jsonify({"message": "An error occurred updating prediction"}), 500
 
 
-# TODO:____________________________________Brain Tumor Prediction____________________________________
+# ________________________________ Breast Cancer Prediction ________________________________
 @diagnostics_bp.route('/breast-cancer/predict/<patient_id>', methods=['POST'])
 @token_required
 def predict_breast_cancer(current_user, patient_id):
@@ -212,8 +215,11 @@ def predict_breast_cancer(current_user, patient_id):
             return jsonify({'message': 'Patient not found'}), 404
         
         # Get the input data from the request
-        data = request.json
-        logger.info(f"Received input data for breast cancer prediction")
+        data = request.get_json(silent=True)
+        if not data or not isinstance(data, dict):
+            logger.warning("Breast cancer prediction failed: invalid or missing JSON body")
+            return jsonify({'message': 'Invalid or missing JSON request body'}), 400
+        logger.info("Received input data for breast cancer prediction")
         
         # Generate patient name
         patient_name = f"{patient.first_name} {patient.last_name}"

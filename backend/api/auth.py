@@ -22,7 +22,10 @@ EMAIL_PATTERN = re.compile(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
 def register():
     """Register a new user (healthcare professional)"""
     logger.info("Registration request received")
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not data or not isinstance(data, dict):
+        logger.warning("Registration failed: invalid or missing JSON body")
+        return jsonify({'message': 'Invalid or missing JSON request body'}), 400
     
     # Validate required fields
     required_fields = ['username', 'email', 'password', 'first_name', 'last_name']
@@ -55,14 +58,14 @@ def register():
             return jsonify({'message': 'Email already exists'}), 409
     
     try:
-        # Create new user
+        # Create new user (public self-registration always assigns doctor role)
         new_user = User(
             username=data['username'],
             email=data['email'],
             password=data['password'],
             first_name=data['first_name'],
             last_name=data['last_name'],
-            role=data.get('role', UserRole.DOCTOR)  # Default to doctor role
+            role=UserRole.DOCTOR
         )
         
         # Add to database
@@ -147,7 +150,10 @@ def get_profile(current_user):
 def update_profile(current_user):
     """Update the profile of the currently authenticated user"""
     logger.info(f"Profile update request for user: {current_user.username}")
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not data or not isinstance(data, dict):
+        logger.warning("Profile update failed: invalid or missing JSON body")
+        return jsonify({'message': 'Invalid or missing JSON request body'}), 400
     
     # Fields that can be updated
     updatable_fields = ['first_name', 'last_name', 'email']

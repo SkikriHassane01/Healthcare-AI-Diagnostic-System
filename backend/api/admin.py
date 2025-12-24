@@ -14,7 +14,6 @@ from models.patient import Patient
 from models.diagnostic import DiabetesPrediction, BrainTumorPrediction, AlzheimerPrediction, BreastCancerPrediction
 
 from sqlalchemy import func
-from models.user import User
 
 logger = setup_logger("admin_api")
 
@@ -156,7 +155,9 @@ def create_user(current_user):
     """Create a new user"""
     logger.info(f"Create user request from admin: {current_user.username}")
     
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not data or not isinstance(data, dict):
+        return jsonify({"message": "Invalid or missing JSON request body"}), 400
     
     # Validate required fields
     required_fields = ['username', 'email', 'password', 'first_name', 'last_name']
@@ -225,7 +226,9 @@ def update_user(current_user, user_id):
     """Update a specific user"""
     logger.info(f"Update user request from admin: {current_user.username}, user ID: {user_id}")
     
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not data or not isinstance(data, dict):
+        return jsonify({"message": "Invalid or missing JSON request body"}), 400
     
     try:
         user = User.query.get(user_id)
@@ -631,17 +634,22 @@ def get_user_registration_trend(current_user):
                 })
                 
         else:  # year view
-            # For year view, get data by month
+            # Dialect-safe month aggregation (PostgreSQL uses to_char, SQLite uses strftime)
+            if db.engine.dialect.name == 'sqlite':
+                month_expr = func.strftime('%Y-%m', User.created_at)
+            else:
+                month_expr = func.to_char(User.created_at, 'YYYY-MM')
+
             users_query = db.session.query(
-                func.strftime('%Y-%m', User.created_at).label('month'),
+                month_expr.label('month'),
                 func.count(User.id).label('count')
             ).filter(
                 User.created_at >= start_date,
                 User.created_at <= end_date
             ).group_by(
-                func.strftime('%Y-%m', User.created_at)
+                month_expr
             ).order_by(
-                func.strftime('%Y-%m', User.created_at)
+                month_expr
             ).all()
             
             # Create a dictionary of months for the past year

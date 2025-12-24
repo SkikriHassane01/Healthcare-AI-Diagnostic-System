@@ -20,7 +20,10 @@ patients_bp = Blueprint('patients', __name__, url_prefix="/api/patients")
 def create_patient(current_user):
     """Create a new patient"""
     logger.info(f"Create patient request from user: {current_user.username}")
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not data or not isinstance(data, dict):
+        logger.warning("Create patient failed: invalid or missing JSON body")
+        return jsonify({"message": "Invalid or missing JSON request body"}), 400
     
     # validate the data
     required_fields = ['first_name', 'last_name', 'date_of_birth', 'gender']
@@ -182,7 +185,10 @@ def get_patient(current_user, patient_id):
 def update_patient(current_user, patient_id):
     """Update a specific patient by ID"""
     logger.info(f"Update patient request from user: {current_user.username}, patient ID: {patient_id}")
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not data or not isinstance(data, dict):
+        logger.warning("Update patient failed: invalid or missing JSON body")
+        return jsonify({"message": "Invalid or missing JSON request body"}), 400
     
     try:
         # Get patient - ensure it belongs to the current doctor

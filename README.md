@@ -1,215 +1,179 @@
+<div align="center">
+
 # Healthcare AI Diagnostic System
 
-<div align="center">
+**Full-Stack Multi-Disease Clinical Decision Support Platform Powered by Modular ML/DL Pipelines, React & Flask**
 
-| [📋 Overview](#1-project-overview) | [🏗️ Architecture](#2-system-architecture) | [💻 Tech Stack](#3-technical-stack) | [✨ Features](#4-feature-breakdown) |
-|:--------------------------------:|:---------------------------------------:|:--------------------------------:|:--------------------------------:|
-| [🔄 Integration](#5-integration-strategy-for-disease-models) | [📊 Data Flow](#6-data-flow-and-processing) | [🎨 UI Design](#7-user-interface-design-principles) | [📝 Conclusion](#8-conclusion) |
+[![React](https://img.shields.io/badge/React-18.2-61DAFB?style=for-the-badge&logo=react&logoColor=0F172A)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-4.5-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-3.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Flask](https://img.shields.io/badge/Flask-Python_API-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-13+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
 </div>
 
-## Demo
-
-<video width="640" height="360" controls>
-  <source src="./frontend/src/assets/video/PFA.mp4" type="video/mp4">
-  Your browser does not support the video tag.
-</video>
-
-## 1. Project Overview
-
-This project aims to develop a healthcare AI diagnostic system that  integrates six disease prediction models (Diabetes, Brain Tumor, Alzheimer's, Covid-19, Pneumonia, and Breast Cancer) to assist healthcare professionals in quickly and accurately diagnosing patients.
-
-### Core Objectives
-
-- Provide healthcare professionals with fast and accurate diagnostic assistance
-- Maintain a secure environment for patient data
-- Enable effective patient profile management and historical record-keeping
-
 ---
 
-## 2. System Architecture
-
-The system will follow a microservice architecture pattern, with the following components:
-
-### High-Level Architecture
+## Live Demo
 
 <div align="center">
-  <img src="./images/healthcare-ai-system.png" alt="System Architecture" width="800">
+  <img src="assets/demo.gif" alt="Healthcare AI Diagnostic System Demo" width="800" />
 </div>
 
-### Key Components
+---
 
-- **Frontend Application**: React/JS-based UI
-- **API Gateway**: Manages requests between frontend and various backend services
-- **Authentication Service**: Handles user authentication and authorization
-- **Patient Profile Service**: Manages patient data and medical records
-- **Core Application Service**: Orchestrates the diagnostic workflow
-- **Model Microservices**: Two separate services for each disease prediction model
-- **Databases**: Secure storage for patient data, application data, and model assets
+## Problem Statement
+
+Clinicians often juggle fragmented tools when screening patients across disparate tabular lab indicators (glucose, BMI, biopsy features) and medical imaging modalities (MRI, Chest X-ray). Switching between disconnected diagnostic pipelines slows triage, breaks longitudinal patient tracking, and makes auditability difficult.
+
+**HealthAI** unifies multi-modal AI diagnostic models—covering **Diabetes**, **Breast Cancer**, **Alzheimer's**, **Brain Tumor**, **COVID-19**, and **Pneumonia**—inside one secure, role-based clinical platform with end-to-end patient record management, clinician confirmation notes, PDF reporting, and real-time administrative analytics.
 
 ---
 
-## 3. Technical Stack
+## System Architecture
 
-### Frontend
+```mermaid
+flowchart TB
+    subgraph Client["React + Vite + Tailwind Frontend"]
+        UI["Clinical Dashboard & Assessment UI"]
+        AdminUI["Admin Analytics & User Management"]
+    end
 
-- **Framework**: React.js
-- **State Management**: Redux
+    subgraph API["Flask REST API & Security Layer"]
+        Auth["JWT Auth & RBAC Middleware"]
+        Patients["Patient Profile & History API"]
+        Diag["Multi-Modal Diagnostics API"]
+        Admin["Admin Metrics & Trend API"]
+    end
 
-    Redux would allow patient data to be accessed from any component without passing it through multiple layers, and would ensure that updates to that data follow a consistent, trackable pattern.
-- **UI Components**: Material-UI or Ant Design (for medical-appropriate UI elements)
+    subgraph ML["Dynamic Model Registry"]
+        Reg["model_registry.py + model_config.json"]
+        Tab["Tabular Models (Diabetes, Breast Cancer)"]
+        Img["Vision Models (Alzheimer MRI, Brain Tumor, X-Ray)"]
+    end
 
-### Backend
+    subgraph Storage["Persistence Layer"]
+        PG[("PostgreSQL (SQLAlchemy)")]
+        Uploads[("Diagnostic Image Store")]
+    end
 
-- **API Framework**: Python with Flask
-- **Model Serving**: Flask API endpoints
-- **Authentication**: Simple JWT-based authentication
+    UI -->|REST + JWT| Auth
+    AdminUI -->|REST + JWT| Auth
+    Auth --> Patients
+    Auth --> Diag
+    Auth --> Admin
+    Diag --> Reg
+    Reg --> Tab
+    Reg --> Img
+    Patients --> PG
+    Diag --> PG
+    Diag --> Uploads
+    Admin --> PG
+```
 
-### Data Storage
-
-- **Primary Database**: Amazon RDS (PostgreSQL)
-- **Image Storage**: Amazon S3 with server-side encryption
-- **Caching**: Amazon ElastiCache
-
-### DevOps
-
-- **Containerization**: Docker
-- **Version Control**: GitHub
-
----
-
-## 4. Feature Breakdown
-
-### 1. Authentication and User Management
-
-- Secure login system for healthcare professionals
-- Role-based access control
-- Session management
-
-### 2. Patient Profile Management
-
-- Create, view, update, and archive patient profiles
-- Searchable patient directory
-- Patient demographic information
-- Medical history tracking
-
-### 3. Image-based Diagnostics
-
-- Image upload interface
-- Image preprocessing and validation
-- Model prediction with confidence scores
-- Results storage
-
-### 4. Tabular Data Diagnostics
-
-- Structured data entry forms
-- Data validation and normalization
-- Model prediction with confidence scores and contributing factors
-- Results interpretation
-
-### 5. Patient Health Records
-
-- Chronological view of diagnoses
-- Admission and diagnosis dates tracking
-- Results history
-- Medical notes
-- Image gallery of uploaded diagnostic images
+<details>
+<summary>View High-Level Architecture Diagram Asset</summary>
+<p align="center">
+  <img src="images/healthcare-ai-system.png" alt="Healthcare AI High-Level System Architecture" width="760" />
+</p>
+</details>
 
 ---
 
-## 5. Integration Strategy for Disease Models
+## Key Features
 
-### Models
-
-- **Diabetes Model**: Tabular data-based prediction
-- **Breast Cancer**: Tabular
-- **Brain Tumor Model**: Image-based diagnosis
-- **Alzheimer's**: Image-based diagnosis
-- **Covid-19**: Image-based diagnosis
-- **Pneumonia**: Image-based diagnosis
-
-### Approach: Modular Flask API Architecture
-
-Models will be integrated through Flask API endpoints with a focus on extensibility:
-
-1. **Standardized Interfaces**: All models will follow a consistent API pattern to facilitate future additions
-2. **Modular Design**: Clear separation between model logic and API routes
-3. **Extensible Framework**: Design patterns that make adding new models straightforward
-4. **Versioning**: Simple versioning for model updates
-
-### Implementation Details
-
-- Models will be loaded dynamically into the Flask application
-- `Abstract factory` pattern for model initialization
-- `Strategy pattern` for handling different input types (tabular vs. image)
-- Flask routes will handle preprocessing, prediction, and result formatting
-- Simple error handling and basic logging
-- Use of Python libraries (TensorFlow, scikit-learn, etc.) for model inference
+- **Dynamic Plug-and-Play Model Registry**: Dynamically discovers and loads enabled diagnostic connectors from `backend/ml_models/model_config.json` without hardcoding routes per model.
+- **Multi-Modal Clinical Diagnostics**:
+  - **Tabular Inference**: Structured risk assessment with confidence scores, probability breakdowns, and feature importance / risk factors (Diabetes, Breast Cancer).
+  - **Medical Image Inference**: Secure upload pipeline (`PNG`, `JPG`, `TIFF`, `DICOM`) for MRI & radiological classification (Alzheimer's, Brain Tumor, COVID-19, Pneumonia).
+- **Patient Profile & Longitudinal History**: Full CRUD patient directory with search, pagination, soft/permanent archiving, chronological diagnostic timelines, and doctor clinical confirmation notes.
+- **Role-Based Access Control (RBAC)**: JWT-authenticated sessions separating standard **Doctor** workflows from **Admin** system oversight.
+- **Admin Analytics Dashboard**: Monitors user registration trends (week / month / year), diagnostic volume by disease category, and patient demographic analytics.
+- **Dark / Light Adaptive Clinical UI**: Responsive Tailwind interface with jsPDF export support and containerized Docker Compose deployment.
 
 ---
 
-## 6. Data Flow and Processing
+## Tech Stack
 
-### Image-based Diagnostic Flow
-
-1. Doctor uploads image through the UI
-2. Image is validated, normalized, and securely stored in S3
-3. Appropriate model microservice is called based on the diagnostic test selected
-4. Model processes the image and returns predictions with confidence scores
-5. Results are processed, and presented to the doctor
-6. Final results are saved to the patient's profile
-
-### Tabular Data Diagnostic Flow
-
-1. Doctor enters patient data through structured forms
-2. Data is validated and normalized
-3. Appropriate model microservice is called
-4. Model processes the data and returns predictions with confidence scores and factors
-5. Results are processed, and presented to the doctor
-6. Final results are saved to the patient's profile
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, Vite, React Router 7, Tailwind CSS, Lucide Icons, Axios, jsPDF |
+| **Backend API** | Python, Flask Blueprints, SQLAlchemy ORM, PyJWT, Werkzeug Security |
+| **ML / AI Inference** | Dynamic Model Registry (`scikit-learn`, `TensorFlow / Keras`, `NumPy`, `Pillow`) |
+| **Database & Infra** | PostgreSQL 13, Docker & Docker Compose, Rotating File Logger |
 
 ---
 
-## 7. User Interface Design Principles
+## Quick Start
 
-The UI will balance modern dashboard elements with traditional medical interfaces, focusing on:
+### Option 1: Docker Compose (Recommended)
 
-### Design Principles
+```bash
+# 1. Clone the repository
+git clone https://github.com/SkikriHassane01/Healthcare-AI-Diagnostic-System.git
+cd Healthcare-AI-Diagnostic-System
 
-- **Clarity**: Clear hierarchy and organization of information
-- **Efficiency**: Minimize clicks and streamline workflows
-- **Consistency**: Uniform patterns and interactions
-- **Feedback**: Clear system status and confirmation messages
-- **Error Prevention**: Validation and confirmation for critical actions
+# 2. Configure backend environment variables
+cp backend/.env.example backend/.env
+# Edit backend/.env with your SECRET_KEY and PostgreSQL credentials
 
-### Key UI Components
+# 3. Build and launch PostgreSQL, Flask API (port 8000), and React UI (port 3000)
+docker compose up --build
+```
 
-- **Dashboard**: Overview of recent patients and activities
-- **Patient Management**: Search, filter, and manage patient profiles
-- **Diagnostic Interface**: Upload images or enter data with clear guidance
-- **Results View**: Visualizations with heatmaps, confidence scores, and interpretations
-- **Patient History**: Timeline view of patient's diagnostic history
+### Option 2: Local Development
+
+```bash
+# Backend (Flask API on http://localhost:8000)
+cd backend
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+python initialize_db.py
+python app.py
+
+# Frontend (Vite Dev Server on http://localhost:3000)
+cd ../frontend
+npm install
+npm run dev
+```
 
 ---
 
-## 8. Administrator Access
+## Project Structure
 
-The system provides special privileges for administrators who manage the platform.
+```text
+Healthcare-AI-Diagnostic-System/
+├── assets/
+│   └── demo.gif                  # Animated showcase loop
+├── backend/
+│   ├── app.py                    # Flask app factory, CORS & request middleware
+│   ├── config.py                 # Environment-driven configuration
+│   ├── .env.example              # Backend environment template
+│   ├── initialize_db.py          # Database bootstrap script
+│   ├── api/                      # Auth, Patients, Diagnostics & Admin blueprints
+│   ├── ml_models/                # Dynamic ModelRegistry & disease model connectors
+│   ├── models/                   # SQLAlchemy User, Patient & Diagnostic models
+│   └── utils/                    # DB setup, JWT/RBAC security & rotating logger
+├── frontend/
+│   ├── src/
+│   │   ├── components/           # Reusable clinical cards, modals & charts
+│   │   ├── context/              # Auth & theme context providers
+│   │   ├── pages/                # Landing, Dashboard, Assessments & Admin views
+│   │   └── services/             # Axios API client layer
+│   └── vite.config.js
+├── images/
+│   └── healthcare-ai-system.png  # System architecture diagram
+└── docker-compose.yml
+```
 
-### Administrator Capabilities
+---
 
-Administrators have access to a comprehensive analytics dashboard that provides:
+## Author
 
-- **User Statistics**: Monitor total patient count and registered doctors
-- **Disease Analytics**: View percentage distribution of specific diseases across patients
-- **Temporal Data Visualization**: Access interactive line charts showing patient registration trends by day, week, and month
-- **Performance Metrics**: Track system usage patterns and diagnostic model accuracy
-- **Reporting Tools**: Generate and export detailed reports for administrative purposes
+**Skikri Hassane** — AI & Data Science Engineer
 
-The dashboard interface features responsive design with filterable data views to support data-driven decision making and resource allocation.
-
-## 8. Conclusion
-
-This Healthcare AI Diagnostic System will provide a powerful tool for healthcare professionals to leverage AI for faster, more accurate diagnoses. By integrating six specialized disease prediction models into a unified, secure platform, the system will help improve patient care, reduce diagnostic delays, and enhance clinical decision-making.
-
-The microservice architecture ensures modularity, scalability, and maintainability, while the balanced UI design provides an intuitive experience for healthcare professionals. With a phased development approach, the system can be built incrementally, allowing for continuous feedback and improvement throughout the development lifecycle.
+[![GitHub](https://img.shields.io/badge/GitHub-SkikriHassane01-181717?style=flat-square&logo=github)](https://github.com/SkikriHassane01)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Hassane_Skikri-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/hassane-skikri/)
