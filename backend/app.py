@@ -51,7 +51,11 @@ def create_app(config_class=Config):
     # Single CORS handler - no Flask-CORS dependency
     @app.after_request
     def add_cors_headers(response):
-        response.headers.set('Access-Control-Allow-Origin', 'http://localhost:3000')
+        allowed_origins = app.config.get('CORS_ORIGINS', ['http://localhost:3000'])
+        req_origin = request.headers.get('Origin')
+        origin = req_origin if req_origin in allowed_origins else allowed_origins[0]
+        response.headers.set('Access-Control-Allow-Origin', origin)
+        response.headers.set('Vary', 'Origin')
         response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
         response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
         response.headers.set('Access-Control-Allow-Credentials', 'true')
@@ -62,11 +66,15 @@ def create_app(config_class=Config):
             
         return response
     
-    # Debug middleware to log requests
+    # Debug middleware to log requests (with sensitive headers redacted)
     @app.before_request
     def log_request():
         logger.info(f"Request: {request.method} {request.path} {dict(request.args)}")
-        logger.info(f"Headers: {dict(request.headers)}")
+        sanitized_headers = {
+            k: ('[REDACTED]' if k.lower() in ('authorization', 'cookie') else v)
+            for k, v in request.headers.items()
+        }
+        logger.debug(f"Headers: {sanitized_headers}")
     
     # Error handlers
     @app.errorhandler(404)
